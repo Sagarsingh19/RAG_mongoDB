@@ -130,6 +130,33 @@ RAG_mongoDB/
 5. **Retrieval**: Similar documents are found using cosine similarity
 6. **Generation**: Groq LLM generates answer based on retrieved context
 
+## Architecture & RAG Workflow (Detailed)
+
+This section explains the architecture components and how the RAG model operates end-to-end.
+
+### Components
+- **Streamlit Frontend (`app.py`)**: Accepts user input, shows chat history, displays generated answers and source snippets.
+- **Embedding Model (`sentence-transformers`)**: Produces vector embeddings for document chunks and user queries. Using the same model for both ensures similarity space alignment.
+- **Storage (MongoDB)**: Each document chunk is stored with its metadata and embedding vector. The app reads these vectors to perform semantic search.
+- **Retriever (Cosine Similarity)**: The query embedding is compared with stored embeddings; top-k most similar chunks are selected as context.
+- **Generator (Groq LLM)**: The selected chunks are fed to the Groq model together with a structured prompt to generate the final answer.
+
+### End-to-end RAG Flow
+1. **Ingest & Index**: Use `rag.ipynb` to load documents, split them into overlapping chunks, compute embeddings with the SentenceTransformer model, and store each chunk in MongoDB (text, embedding, metadata).
+2. **User Question**: When a user submits a question, the app converts it into an embedding using the same SentenceTransformer model.
+3. **Semantic Search**: The app computes cosine similarities between the query embedding and stored embeddings (or queries a vector index if available) to rank document chunks.
+4. **Assemble Context**: The top-k chunks are concatenated and formatted with metadata into a prompt that fits inside the LLM's token limit.
+5. **LLM Prompting**: The prompt includes system instructions, the user question, and the retrieved context. This is sent to Groq LLM through its API.
+6. **Answer & Sources**: The LLM returns a generated answer. The app displays the answer and lists the source chunks (with file names and chunk positions) used to create it.
+
+### Practical Tips
+- Keep chunk size and overlap tuned to balance context richness and token usage.
+- Limit the total token length passed into the model to avoid truncation.
+- Consider using a dedicated vector DB (Pinecone, Qdrant, Milvus, Weaviate) for large datasets.
+- Add caching for frequently asked questions to reduce API calls and cost.
+
+For more details and configuration examples, see `DOCUMENTATION.md`.
+
 ## Tips for Better Results
 
 - Use high-quality, well-structured documents
