@@ -50,7 +50,15 @@ with st.sidebar:
     st.subheader("LLM Model")
     model_name = st.selectbox(
         "Select Groq Model",
-        ["mixtral-8x7b-32768", "llama2-70b-4096", "gemma-7b-it"]
+        [
+            "llama-3.3-70b-versatile",
+            "llama-3.1-8b-instant",
+            "llama3-70b-8192",
+            "llama3-8b-8192",
+            "gemma2-9b-it",
+            "mixtral-8x7b-32768",
+        ],
+        help="llama-3.3-70b-versatile is recommended for best quality"
     )
 
 # Initialize session state
@@ -131,7 +139,7 @@ Question: {query}
 Answer:"""
     
     try:
-        message = client.messages.create(
+        response = client.chat.completions.create(
             model=model_name,
             max_tokens=1024,
             messages=[
@@ -141,7 +149,7 @@ Answer:"""
                 }
             ]
         )
-        return message.content[0].text
+        return response.choices[0].message.content
     except Exception as e:
         return f"Error generating answer: {str(e)}"
 
